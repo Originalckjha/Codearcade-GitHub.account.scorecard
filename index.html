@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeArcade Analyzer v1.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="crt-overlay"></div>
+  <div class="scanline"></div>
+
+  <div id="startScreen" class="container">
+    <h1 class="title">CODEARCADE</h1>
+    <p class="subtitle">ANALYZER v1.0</p>
+
+    <div class="input-box">
+      <div class="input-label">👤 INSERT USERNAME</div>
+      <input type="text" id="usernameInput" placeholder="github_username" />
+      <div id="errorMessage" class="error hidden"></div>
+    </div>
+
+    <div class="input-box">
+      <div class="input-label">📄 UPLOAD RESUME (OPTIONAL)</div>
+      <input type="file" id="resumeInput" accept=".pdf,.doc,.docx,.txt" />
+      <label for="resumeInput" class="file-upload" id="fileUploadLabel">Click to upload</label>
+      <div id="fileSuccess" class="success hidden"></div>
+    </div>
+
+    <button id="analyzeBtn">[ START ANALYSIS ]</button>
+
+    <div class="features">
+      <div class="feature">⚡ AURA SCORING</div>
+      <div class="feature">📊 REAL-TIME DATA</div>
+      <div class="feature">💾 REPO INSIGHTS</div>
+      <div class="feature">📄 RESUME ANALYSIS</div>
+    </div>
+  </div>
+
+  <div id="loadingScreen" class="container hidden">
+    <div class="terminal">
+      <div class="terminal-text" id="terminalText"></div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="dashboard" class="container hidden">
+    <button class="back-btn" id="backBtn">< BACK TO START</button>
+
+    <div class="score-card">
+      <div class="score-label">TOTAL AURA POINTS</div>
+      <div class="score-value" id="scoreValue">0</div>
+      <div class="score-rank" id="scoreRank">BRONZE RANK</div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div id="mainGrid"></div>
+    <div id="statsGrid"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
