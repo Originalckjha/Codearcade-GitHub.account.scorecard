@@ -5,13 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CodeArcade Analyzer v1.0</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-<script src="script.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Courier New',monospace;
+      background:#000;
+      color:#0f0;
+      overflow-x:hidden;
+    }
+    .container {
+      text-align:center;
+      padding:2rem;
+      max-width:600px;
+      margin:auto;
+    }
+    .hidden { display:none; }
+    .title {
+      font-family:'Press Start 2P',cursive;
+      font-size:2rem;
+      color:#00ff41;
+      margin-top:2rem;
+    }
+    .subtitle { margin:1rem 0 2rem; color:#0f0; }
+    .input-box { margin:1.5rem 0; }
+    .input-label { margin-bottom:0.5rem; font-weight:bold; }
+    input[type="text"] {
+      width:100%; padding:0.6rem;
+      background:rgba(0,255,65,0.1);
+      border:1px solid #0f0; color:#0f0;
+      text-align:center; border-radius:6px;
+    }
+    input[type="file"] { display:none; }
+    .file-upload {
+      display:inline-block;
+      margin-top:0.5rem;
+      padding:0.5rem 1rem;
+      border:1px solid #0f0;
+      cursor:pointer;
+      color:#0f0;
+      border-radius:6px;
+    }
+    button {
+      padding:0.8rem 1.5rem;
+      border:1px solid #0f0;
+      background:transparent;
+      color:#0f0;
+      border-radius:6px;
+      cursor:pointer;
+      margin-top:1rem;
+      transition:background 0.3s;
+    }
+    button:hover { background:rgba(0,255,65,0.2); }
+    .features { margin-top:2rem; font-size:0.9rem; }
+    .feature { margin:0.4rem 0; }
+
+    .terminal {
+      text-align:left;
+      background:#020;
+      border:1px solid #0f0;
+      padding:1rem;
+      border-radius:8px;
+    }
+    .progress-bar { width:100%; height:8px; background:#030; margin-top:1rem; }
+    .progress-fill { width:0%; height:8px; background:#0f0; animation:fill 4s forwards; }
+    @keyframes fill { to { width:100%; } }
+
+    .score-card {
+      border:1px solid #0f0;
+      border-radius:8px;
+      padding:1rem;
+      margin:1.5rem auto;
+      width:80%;
+    }
+    .score-label { color:#00ff41; font-weight:bold; }
+    .score-value {
+      font-size:2.5rem;
+      margin:1rem 0;
+      color:#00ff41;
+      text-shadow:0 0 8px #0f0;
+    }
+    .score-rank {
+      font-size:1.2rem;
+      margin-bottom:0.5rem;
+      transition:color 0.4s ease;
+    }
+    .breakdown { color:#9f9; line-height:1.4; }
+
+    .user-card {
+      text-align:center;
+      padding:2rem;
+      border:1px solid #0f0;
+      border-radius:10px;
+      background:rgba(0,255,65,0.05);
+      margin-bottom:2rem;
+    }
+    .avatar {
+      width:120px;
+      border-radius:50%;
+      border:2px solid #0f0;
+      margin-bottom:1rem;
+    }
+    canvas {
+      background:rgba(0,0,0,0.3);
+      border:1px solid #0f0;
+      border-radius:8px;
+      padding:10px;
+      margin-top:1rem;
+    }
+  </style>
 </head>
 <body>
-  <div class="crt-overlay"></div>
-  <div class="scanline"></div>
-
   <div id="startScreen" class="container">
     <h1 class="title">CODEARCADE</h1>
     <p class="subtitle">ANALYZER v1.0</p>
@@ -61,6 +164,112 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="script.js"></script>
+  <script>
+    const startScreen=document.getElementById("startScreen"),
+    loadingScreen=document.getElementById("loadingScreen"),
+    dashboard=document.getElementById("dashboard"),
+    analyzeBtn=document.getElementById("analyzeBtn"),
+    backBtn=document.getElementById("backBtn"),
+    usernameInput=document.getElementById("usernameInput"),
+    terminalText=document.getElementById("terminalText"),
+    errorMessage=document.getElementById("errorMessage"),
+    resumeInput=document.getElementById("resumeInput"),
+    fileUploadLabel=document.getElementById("fileUploadLabel"),
+    fileSuccess=document.getElementById("fileSuccess"),
+    scoreValue=document.getElementById("scoreValue"),
+    scoreRank=document.getElementById("scoreRank"),
+    breakdown=document.getElementById("breakdown"),
+    mainGrid=document.getElementById("mainGrid"),
+    statsGrid=document.getElementById("statsGrid");
+
+    resumeInput.addEventListener("change",()=>{
+      if(resumeInput.files.length>0){
+        fileUploadLabel.textContent=`✅ ${resumeInput.files[0].name}`;
+        fileSuccess.textContent="File uploaded successfully!";
+        fileSuccess.classList.remove("hidden");
+      }
+    });
+
+    analyzeBtn.addEventListener("click",async()=>{
+      const username=usernameInput.value.trim();
+      if(!username){
+        errorMessage.textContent="⚠️ Please enter a GitHub username!";
+        errorMessage.classList.remove("hidden");
+        return;
+      }
+      errorMessage.classList.add("hidden");
+      startScreen.classList.add("hidden");
+      loadingScreen.classList.remove("hidden");
+      terminalText.textContent=`> Initializing CodeArcade Analyzer...\n> Fetching data for @${username}...\n`;
+      try{
+        const userData=await fetchUser(username);
+        const repoData=await fetchRepos(username);
+        const langs=await getLangs(repoData);
+        const stats=calcAura(userData,repoData,langs);
+        terminalText.textContent+="> Analysis Complete...\n";
+        setTimeout(()=>{
+          showResults(userData,stats,langs);
+          loadingScreen.classList.add("hidden");
+          dashboard.classList.remove("hidden");
+        },1500);
+      }catch(err){
+        terminalText.textContent+=`\n> ❌ ${err.message}\n`;
+        setTimeout(()=>{loadingScreen.classList.add("hidden");startScreen.classList.remove("hidden");},2000);
+      }
+    });
+
+    async function fetchUser(u){
+      const r=await fetch(`https://api.github.com/users/${u}`);
+      if(!r.ok)throw new Error("User not found");
+      return await r.json();
+    }
+    async function fetchRepos(u){
+      const r=await fetch(`https://api.github.com/users/${u}/repos?per_page=100`);
+      if(!r.ok)throw new Error("Repo fetch failed");
+      return await r.json();
+    }
+    async function getLangs(repos){
+      const c={};repos.forEach(r=>{if(r.language)c[r.language]=(c[r.language]||0)+1;});
+      return c;
+    }
+
+    function calcAura(user,repos,langs){
+      const stars=repos.reduce((a,r)=>a+(r.stargazers_count||0),0);
+      const forks=repos.reduce((a,r)=>a+(r.forks_count||0),0);
+      const aura=Math.round(user.followers*2+stars*1.5+forks+repos.length*0.8);
+      const rank=aura>2000?"PLATINUM":aura>1000?"GOLD":aura>500?"SILVER":"BRONZE";
+      return {aura,stars,forks,repos:repos.length,followers:user.followers||0,rank};
+    }
+
+    function showResults(user,stats,langs){
+      animateNumber(scoreValue,0,stats.aura,1500);
+      const color={BRONZE:"#cd7f32",SILVER:"#c0c0c0",GOLD:"#ffd700",PLATINUM:"#00ffff"}[stats.rank];
+      scoreRank.textContent=`${stats.rank} RANK`;
+      scoreRank.style.color=color;
+      breakdown.innerHTML=`⭐ Stars: ${stats.stars}<br>🍴 Forks: ${stats.forks}<br>👥 Followers: ${stats.followers}<br>📁 Repos: ${stats.repos}`;
+      mainGrid.innerHTML=`<div class="user-card"><img src="${user.avatar_url}" class="avatar"/><h2>${user.name||user.login}</h2><p>${user.bio||"No bio"}</p><a href="${user.html_url}" target="_blank">Profile →</a></div>`;
+      const labels=Object.keys(langs),vals=Object.values(langs);
+      if(labels.length>0){
+        statsGrid.innerHTML=`<h3>🧩 Language Usage</h3><canvas id="chart"></canvas>`;
+        new Chart(document.getElementById("chart"),{type:"doughnut",data:{labels,datasets:[{data:vals,borderWidth:1}]},options:{plugins:{legend:{labels:{color:"#0f0"}}}}});
+      }else statsGrid.innerHTML="<p>No language data</p>";
+    }
+
+    function animateNumber(el,start,end,dur){
+      let st=null;
+      function step(ts){
+        if(!st)st=ts;
+        const p=Math.min((ts-st)/dur,1);
+        el.textContent=Math.floor(p*(end-start)+start);
+        if(p<1)requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    backBtn.addEventListener("click",()=>{
+      dashboard.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+  </script>
 </body>
 </html>
