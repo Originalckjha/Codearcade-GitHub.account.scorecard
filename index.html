@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TalentScore Pro — GitHub ATS Scoring System</title>
+  <title>TalentScore Pro — HR Candidate Scoring System</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="Style.css" />
 </head>
@@ -14,7 +14,7 @@
   <div class="logo">TS</div>
   <div class="brand">
     <h1>TalentScore Pro</h1>
-    <p>GitHub ATS Scoring System</p>
+    <p>HR Candidate Scoring System</p>
   </div>
   <span class="header-badge">HR Edition</span>
 </header>
@@ -24,34 +24,86 @@
   <div class="search-card">
     <div class="search-header">
       <h2>Candidate Evaluation</h2>
-      <p class="desc">Enter the candidate's GitHub username to generate a comprehensive ATS score for data-driven hiring decisions.</p>
+      <p class="desc">Select a department and evaluate a candidate to generate a comprehensive, data-driven hiring scorecard.</p>
     </div>
 
+    <!-- Department selector -->
     <div class="form-group">
-      <label for="usernameInput">GitHub Username <span class="req">*</span></label>
-      <input type="text" id="usernameInput" placeholder="e.g. torvalds" autocomplete="off" />
-      <div id="errorMessage" class="error-text hidden">
-        <span>&#9888;</span><span id="errorText">Please enter a GitHub username</span>
+      <label>Department <span class="req">*</span></label>
+      <div class="dept-selector" id="deptSelector">
+        <button type="button" class="dept-pill active" data-dept="it"><span class="dp-icon">&#128187;</span>IT / Engineering</button>
+        <button type="button" class="dept-pill" data-dept="warehouse"><span class="dp-icon">&#128230;</span>Warehouse</button>
+        <button type="button" class="dept-pill" data-dept="sales"><span class="dp-icon">&#128200;</span>Sales</button>
+        <button type="button" class="dept-pill" data-dept="marketing"><span class="dp-icon">&#128227;</span>Marketing</button>
       </div>
     </div>
 
-    <div class="form-row">
+    <!-- ===== IT / GITHUB PANEL ===== -->
+    <div id="itPanel" class="dept-panel">
       <div class="form-group">
-        <label for="jobRoleSelect">Target Role</label>
-        <select id="jobRoleSelect">
-          <option value="general">General Software Engineer</option>
-          <option value="frontend">Frontend Developer</option>
-          <option value="backend">Backend Developer</option>
-          <option value="fullstack">Full Stack Developer</option>
-          <option value="data">Data Scientist / ML Engineer</option>
-          <option value="devops">DevOps / SRE</option>
-          <option value="mobile">Mobile Developer</option>
-          <option value="security">Security Engineer</option>
-        </select>
+        <label for="usernameInput">GitHub Username <span class="req">*</span></label>
+        <input type="text" id="usernameInput" placeholder="e.g. torvalds" autocomplete="off" />
+        <div id="errorMessage" class="error-text hidden">
+          <span>&#9888;</span><span id="errorText">Please enter a GitHub username</span>
+        </div>
       </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="jobRoleSelect">Target Role</label>
+          <select id="jobRoleSelect">
+            <option value="general">General Software Engineer</option>
+            <option value="frontend">Frontend Developer</option>
+            <option value="backend">Backend Developer</option>
+            <option value="fullstack">Full Stack Developer</option>
+            <option value="data">Data Scientist / ML Engineer</option>
+            <option value="devops">DevOps / SRE</option>
+            <option value="mobile">Mobile Developer</option>
+            <option value="security">Security Engineer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="minScore">Minimum Score</label>
+          <select id="minScore">
+            <option value="0">No minimum</option>
+            <option value="40">40 — Average</option>
+            <option value="55">55 — Good</option>
+            <option value="70">70 — Strong</option>
+            <option value="85">85 — Exceptional</option>
+          </select>
+        </div>
+      </div>
+
       <div class="form-group">
-        <label for="minScore">Minimum ATS Score</label>
-        <select id="minScore">
+        <label for="requiredSkills">Required Skills <span class="optional">(optional)</span></label>
+        <input type="text" id="requiredSkills" placeholder="e.g. Python, React, Docker, Kubernetes" />
+        <div class="input-hint">Comma-separated — overrides role defaults for skill matching</div>
+      </div>
+
+      <button class="btn-primary" id="analyzeBtn">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+        Run ATS Analysis
+      </button>
+    </div>
+
+    <!-- ===== ASSESSMENT PANEL (Warehouse / Sales / Marketing) ===== -->
+    <div id="assessmentPanel" class="dept-panel hidden">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="candidateName">Candidate Name <span class="req">*</span></label>
+          <input type="text" id="candidateName" placeholder="e.g. Jordan Rivera" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="assessRoleSelect">Target Role</label>
+          <select id="assessRoleSelect"></select>
+        </div>
+      </div>
+
+      <div id="assessFields"></div>
+
+      <div class="form-group">
+        <label for="assessMinScore">Minimum Score</label>
+        <select id="assessMinScore">
           <option value="0">No minimum</option>
           <option value="40">40 — Average</option>
           <option value="55">55 — Good</option>
@@ -59,24 +111,23 @@
           <option value="85">85 — Exceptional</option>
         </select>
       </div>
+
+      <div id="assessError" class="error-text hidden">
+        <span>&#9888;</span><span id="assessErrorText">Please enter a candidate name</span>
+      </div>
+
+      <button class="btn-primary" id="evaluateBtn">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+        Generate Scorecard
+      </button>
     </div>
 
-    <div class="form-group">
-      <label for="requiredSkills">Required Skills <span class="optional">(optional)</span></label>
-      <input type="text" id="requiredSkills" placeholder="e.g. Python, React, Docker, Kubernetes" />
-      <div class="input-hint">Comma-separated — overrides role defaults for skill matching</div>
-    </div>
-
-    <button class="btn-primary" id="analyzeBtn">
-      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-      Run ATS Analysis
-    </button>
-
+    <!-- Feature list (shared) -->
     <div class="feature-list">
-      <div class="feature-item"><span class="fi-icon">&#128202;</span><span class="fi-text">Multi-dimensional ATS Score</span></div>
-      <div class="feature-item"><span class="fi-icon">&#128161;</span><span class="fi-text">Role-based Skill Matching</span></div>
-      <div class="feature-item"><span class="fi-icon">&#128196;</span><span class="fi-text">Portfolio Quality Analysis</span></div>
-      <div class="feature-item"><span class="fi-icon">&#129309;</span><span class="fi-text">Collaboration Metrics</span></div>
+      <div class="feature-item"><span class="fi-icon">&#128202;</span><span class="fi-text">Multi-dimensional Score</span></div>
+      <div class="feature-item"><span class="fi-icon">&#128188;</span><span class="fi-text">Warehouse · IT · Sales · Marketing</span></div>
+      <div class="feature-item"><span class="fi-icon">&#128161;</span><span class="fi-text">Role-based Competency Matching</span></div>
+      <div class="feature-item"><span class="fi-icon">&#129309;</span><span class="fi-text">Strengths &amp; Gap Analysis</span></div>
       <div class="feature-item"><span class="fi-icon">&#127942;</span><span class="fi-text">Hiring Recommendation</span></div>
       <div class="feature-item"><span class="fi-icon">&#128424;</span><span class="fi-text">Print / PDF Export</span></div>
     </div>
@@ -88,12 +139,12 @@
   <div class="loading-card">
     <div class="spinner"></div>
     <div class="loading-title">Analyzing Candidate Profile</div>
-    <p class="loading-sub">Fetching GitHub data and computing ATS scores&hellip;</p>
+    <p class="loading-sub">Computing competency scores&hellip;</p>
     <div class="loading-steps">
-      <div class="loading-step" id="step1"><span class="step-icon" id="si1">&#9203;</span> Fetching user profile</div>
-      <div class="loading-step" id="step2"><span class="step-icon" id="si2">&#9203;</span> Loading repositories</div>
-      <div class="loading-step" id="step3"><span class="step-icon" id="si3">&#9203;</span> Computing ATS scores</div>
-      <div class="loading-step" id="step4"><span class="step-icon" id="si4">&#9203;</span> Generating report</div>
+      <div class="loading-step" id="step1"><span class="step-icon" id="si1">&#9203;</span> <span id="stepLabel1">Fetching candidate data</span></div>
+      <div class="loading-step" id="step2"><span class="step-icon" id="si2">&#9203;</span> <span id="stepLabel2">Loading records</span></div>
+      <div class="loading-step" id="step3"><span class="step-icon" id="si3">&#9203;</span> <span id="stepLabel3">Computing scores</span></div>
+      <div class="loading-step" id="step4"><span class="step-icon" id="si4">&#9203;</span> <span id="stepLabel4">Generating report</span></div>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
   </div>
