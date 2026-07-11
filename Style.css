@@ -131,7 +131,122 @@ body {
   box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
 }
 
+.form-group input[type="number"] {
+  width: 100%;
+  padding: 0.62rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--text);
+  background: var(--card);
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.form-group input[type="number"]:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
+}
+
 .input-hint { font-size: 0.73rem; color: var(--text-sm); margin-top: 0.3rem; }
+
+/* ===== Department Selector ===== */
+.dept-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+@media (max-width: 520px) { .dept-selector { grid-template-columns: 1fr; } }
+
+.dept-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-sm);
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+.dept-pill:hover  { border-color: var(--primary); }
+.dept-pill.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.dp-icon { font-size: 1rem; }
+
+/* ===== Assessment Form Sections ===== */
+.assess-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem 0.2rem;
+  margin-bottom: 1rem;
+  background: var(--bg);
+}
+.assess-section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-sm);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.assess-weight {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 0.12rem 0.55rem;
+  border-radius: 20px;
+}
+
+/* Range slider */
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.range-wrap input[type="range"] {
+  flex: 1;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.range-val {
+  min-width: 26px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-light);
+  border-radius: 6px;
+  padding: 0.15rem 0.35rem;
+}
+
+/* Initials avatar (non-GitHub candidates) */
+.initials-avatar {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Strengths & gaps */
+.sg-strength { border-left: 3px solid var(--success); }
+.sg-gap      { border-left: 3px solid var(--warning); }
 
 .error-text {
   color: var(--danger);
